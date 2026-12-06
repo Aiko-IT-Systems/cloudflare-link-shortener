@@ -60,7 +60,7 @@ jobs:
       version: ${{ steps.version.outputs.version }}
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
@@ -87,7 +87,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Check out note converter
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
@@ -176,7 +176,7 @@ jobs:
           echo "- ✅ Release tag and extension artifacts all declare v$VERSION." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Stage verified release assets for publication
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: verified-release-assets-${{ steps.version.outputs.tag }}
           path: release-assets/
@@ -191,16 +191,16 @@ jobs:
     environment: chrome-web-store
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
       - name: Download verified release assets
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        uses: actions/download-artifact@v8.0.2
         with:
           name: verified-release-assets-${{ needs.verify-release.outputs.tag }}
           path: release-assets
-      - uses: wdzeng/chrome-extension@37f4f9cdc664959bafef36b1f4da03dec5141620 # v2.0.0 compiled action
+      - uses: wdzeng/chrome-extension@v2.0.0
         with:
           extension-id: ${{ vars.CHROME_EXTENSION_ID }}
           publisher-id: ${{ vars.CHROME_PUBLISHER_ID }}
@@ -216,16 +216,16 @@ jobs:
     environment: firefox-amo
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
       - name: Download verified release assets
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        uses: actions/download-artifact@v8.0.2
         with:
           name: verified-release-assets-${{ needs.verify-release.outputs.tag }}
           path: release-assets
-      - uses: wdzeng/firefox-addon@3184ee491b500e080885e046051366a4228c6e5d # v1.2.1
+      - uses: wdzeng/firefox-addon@v1.2.1
         with:
           addon-guid: ${{ vars.FIREFOX_ADDON_GUID }}
           xpi-path: release-assets/aitsys-go-${{ needs.verify-release.outputs.tag }}-firefox.zip
@@ -244,16 +244,16 @@ jobs:
     environment: edge-addons
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
       - name: Download verified release assets
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        uses: actions/download-artifact@v8.0.2
         with:
           name: verified-release-assets-${{ needs.verify-release.outputs.tag }}
           path: release-assets
-      - uses: wdzeng/edge-addon@9881f57720358040d079eaa06a4596dc9c273eb6 # v2.1.1
+      - uses: wdzeng/edge-addon@v2.1.1
         with:
           product-id: ${{ vars.EDGE_PRODUCT_ID }}
           zip-path: release-assets/aitsys-go-${{ needs.verify-release.outputs.tag }}-edge.zip
@@ -268,12 +268,12 @@ jobs:
     environment: google-play-store
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
       - name: Download verified release assets
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        uses: actions/download-artifact@v8.0.2
         with:
           name: verified-release-assets-${{ needs.verify-release.outputs.tag }}
           path: release-assets
@@ -322,7 +322,7 @@ jobs:
           chmod 600 release-assets/google-play-service-account.json
       - name: Publish to Google Play testing tracks
         id: publish-google-play-testing
-        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        uses: r0adkll/upload-google-play@v1.1.5
         with:
           serviceAccountJson: release-assets/google-play-service-account.json
           packageName: ${{ vars.ANDROID_PACKAGE_NAME }}
@@ -334,7 +334,7 @@ jobs:
           whatsNewDirectory: release-assets/whats-new
       - name: Publish to Google Play Internal App Sharing
         id: publish-google-play-internal-sharing
-        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        uses: r0adkll/upload-google-play@v1.1.5
         with:
           serviceAccountJson: release-assets/google-play-service-account.json
           packageName: ${{ vars.ANDROID_PACKAGE_NAME }}
