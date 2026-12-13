@@ -26,7 +26,7 @@ workflows:
         - 'actions/setup-java@v6.3.0'
         - 'actions/setup-node@v7.2.0'
         - 'android-actions/setup-android@v4.0.4'
-        - 'softprops/action-gh-release@v3.0.5'
+        - 'softprops/action-gh-release@v3.0.6'
         - 'step-security/harden-runner@v2.24.0'
 dependencies:
     'actions/attest-build-provenance@v4.2.2':
@@ -81,9 +81,9 @@ dependencies:
         commit: 'sha1-e738b9dd8f2476ea806d921b64aacd24f34515a5'
         owner_id: 1237372
         repo_id: 220583833
-    'softprops/action-gh-release@v3.0.5':
-        ref: 'v3.0.5'
-        commit: 'sha1-88b783939ccdbabad21b9a37510aed7fad5f2e60'
+    'softprops/action-gh-release@v3.0.6':
+        ref: 'v3.0.6'
+        commit: 'sha1-76df9a0d4636bcedaa4271df5a97749b18adabf5'
         owner_id: 2242
         repo_id: 204253808
     'step-security/harden-runner@v2.24.0':
