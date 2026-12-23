@@ -137,7 +137,7 @@ function discordComponentEmbed(
 							},
 						],
 						accessory: {
-							type: 28,
+							type: 25,
 							groups: [
 								{
 									components: [
