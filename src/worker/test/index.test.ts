@@ -909,66 +909,59 @@ describe("link shortener", () => {
 					type: number;
 					content?: string;
 					items?: unknown[];
+					accessory?: { groups?: Array<{ components: unknown[] }> };
 					components?: unknown[];
 				}>;
 			};
 		};
 		const components = component.component.components;
 		expect(components.find((item) => item.type === 12)?.items).toHaveLength(10);
-		expect(components).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({
-					type: 10,
-					content: expect.stringMatching(/^## /),
-				}),
-				expect.objectContaining({
-					type: 10,
-					content: expect.stringContaining("not a link"),
-				}),
-				expect.objectContaining({
-					type: 10,
-					content: expect.stringContaining("privacy-first"),
-				}),
-			]),
-		);
-		const actionRow = components.find((item) => item.type === 1);
-		expect(actionRow?.components).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({ label: "Open" }),
-				expect.objectContaining({
-					label: "Privacy",
-					url: "https://go.aitsys.dev/privacy",
-				}),
-				expect.objectContaining({
-					label: "Selfhost",
-					url: "https://github.com/Aiko-IT-Systems/cloudflare-link-shortener",
-				}),
-			]),
+		const section = components.find((item) => item.type === 9);
+		expect(section?.components).toEqual([
+			expect.objectContaining({
+				type: 10,
+				content: expect.stringMatching(/^## /),
+			}),
+		]);
+		expect(section?.accessory?.groups?.flatMap((group) => group.components)).toEqual([
+			expect.objectContaining({ label: "Open", url: "https://example.test/post" }),
+			expect.objectContaining({ label: "Privacy", url: "https://go.aitsys.dev/privacy" }),
+			expect.objectContaining({
+				label: "Selfhost",
+				url: "https://github.com/Aiko-IT-Systems/cloudflare-link-shortener",
+			}),
+		]);
+		expect(components.find((item) => item.type === 24)?.items).toEqual([
+			{
+				label: "Description",
+				components: [
+					{ type: 10, content: expect.stringContaining("not a link") },
+				],
+			},
+		]);
+		expect(components).toContainEqual(
+			expect.objectContaining({
+				type: 10,
+				content: expect.stringContaining("privacy-first"),
+			}),
 		);
 
-		await createStoredLink(envValue, {
-			slug: "component-default-description",
-			destinationUrl: "https://example.test/default-description",
-			creator: "Lulalaby",
-		});
-		const fallbackHtml = await (
-			await app.fetch(
-				new Request("https://go.aitsys.dev/component-default-description"),
-				envValue,
-			)
-		).text();
-		const fallbackJson =
-			/<script id="discord:component-embed" type="application\/json">([\s\S]*?)<\/script>/.exec(
-				fallbackHtml,
-			)?.[1];
-		const fallback = JSON.parse(fallbackJson!) as {
-			component: { components: Array<{ type: number; content?: string }> };
-		};
-		expect(
-			fallback.component.components.find((item) =>
-				item.content?.startsWith("A transparent"),
-			)?.content,
-		).toContain("No click analytics");
+		for (const [index, embedDescription] of [undefined, "", " \t\n "].entries()) {
+			const slug = "component-no-description-" + index;
+			await createStoredLink(envValue, {
+				slug,
+				destinationUrl: "https://example.test/no-description",
+				creator: "Lulalaby",
+				embedDescription,
+			});
+			const html = await (await app.fetch(
+				new Request("https://go.aitsys.dev/" + slug), envValue,
+			)).text();
+			const json = /<script id="discord:component-embed" type="application\/json">([\s\S]*?)<\/script>/.exec(html)?.[1];
+			expect(json).toBeDefined();
+			const payload = JSON.parse(json!) as typeof component;
+			expect(payload.component.components.map((item) => item.type)).toEqual([9, 14, 10]);
+		}
 
 		await createStoredLink(envValue, {
 			slug: "component-byte-limit",

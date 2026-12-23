@@ -111,10 +111,7 @@ function discordComponentEmbed(
 	const title = escapeDiscordMarkdown(
 		record.embedTitle ?? record.title ?? record.destinationUrl,
 	);
-	const description = escapeDiscordMarkdown(
-		record.embedDescription ??
-			`A transparent ${config.siteName} short link. No click analytics, cookies, or tracking pixels.`,
-	);
+	const description = record.embedDescription?.trim();
 	const privacyUrl = new URL("/privacy", pageUrl).toString();
 	const extraMediaText = (gallery: typeof media): string | undefined => {
 		const omitted = media.slice(gallery.length);
@@ -131,17 +128,68 @@ function discordComponentEmbed(
 				type: 17,
 				accent_color: Number.parseInt(config.brandColor.slice(1), 16),
 				components: [
-					{ type: 10, content: `## ${title}` },
 					{
-						type: 24,
-						items: [
+						type: 9,
+						components: [
 							{
-								label: "Description",
-								components: [{ type: 10, content: description }],
+								type: 10,
+								content: `## ${title}`,
 							},
 						],
+						accessory: {
+							type: 28,
+							groups: [
+								{
+									components: [
+										{
+											type: 26,
+											style: 3,
+											label: "Open",
+											description: "Open the original url",
+											url: record.destinationUrl,
+										},
+									],
+								},
+								{
+									label: "About",
+									components: [
+										{
+											type: 26,
+											style: 3,
+											label: "Privacy",
+											description: "Read the privacy policy",
+											url: privacyUrl,
+										},
+										{
+											type: 26,
+											style: 3,
+											label: "Selfhost",
+											description: "Made with 💕 by AITSYS",
+											url: AITSYS_GO_REPOSITORY,
+										},
+									],
+								},
+							],
+						},
 					},
-					{ type: 14, spacing: 1 },
+					...(description
+						? [
+								{
+									type: 24,
+									items: [
+										{
+											label: "Description",
+											components: [
+												{
+													type: 10,
+													content: escapeDiscordMarkdown(description),
+												},
+											],
+										},
+									],
+								},
+							]
+						: []),
 					...(gallery.length
 						? [
 								{
@@ -156,39 +204,14 @@ function discordComponentEmbed(
 							]
 						: []),
 					...(extra ? [{ type: 10, content: extra }] : []),
-					{ type: 14, spacing: 1 },
 					{
-						type: 24,
-						items: [
-							{
-								label: "Additional Informations",
-								components: [
-									{
-										type: 10,
-										content:
-											"-# AITSYS Go is a privacy-first, self-hostable link shortener.",
-									},
-									{
-										type: 1,
-										components: [
-											{
-												type: 2,
-												style: 5,
-												label: "Open",
-												url: record.destinationUrl,
-											},
-											{ type: 2, style: 5, label: "Privacy", url: privacyUrl },
-											{
-												type: 2,
-												style: 5,
-												label: "Selfhost",
-												url: AITSYS_GO_REPOSITORY,
-											},
-										],
-									},
-								],
-							},
-						],
+						type: 14,
+						spacing: 1,
+					},
+					{
+						type: 10,
+						content:
+							`-# ${config.siteName} is a privacy-first, self-hostable link shortener.`,
 					},
 				],
 			},
