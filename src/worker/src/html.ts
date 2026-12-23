@@ -88,8 +88,11 @@ function discordComponentEmbed(
 	const isInstagramReel = (() => {
 		try {
 			const url = new URL(record.destinationUrl);
-			return (url.hostname === "instagram.com" || url.hostname === "www.instagram.com") &&
-				url.pathname.startsWith("/reel/");
+			return (
+				(url.hostname === "instagram.com" ||
+					url.hostname === "www.instagram.com") &&
+				url.pathname.startsWith("/reel/")
+			);
 		} catch {
 			return false;
 		}
@@ -129,7 +132,16 @@ function discordComponentEmbed(
 				accent_color: Number.parseInt(config.brandColor.slice(1), 16),
 				components: [
 					{ type: 10, content: `## ${title}` },
-					{ type: 10, content: description },
+					{
+						type: 24,
+						items: [
+							{
+								label: "Description",
+								components: [{ type: 10, content: description }],
+							},
+						],
+					},
+					{ type: 14, spacing: 1 },
 					...(gallery.length
 						? [
 								{
@@ -146,20 +158,35 @@ function discordComponentEmbed(
 					...(extra ? [{ type: 10, content: extra }] : []),
 					{ type: 14, spacing: 1 },
 					{
-						type: 10,
-						content:
-							"-# AITSYS Go is a privacy-first, self-hostable link shortener.",
-					},
-					{
-						type: 1,
-						components: [
-							{ type: 2, style: 5, label: "Open", url: record.destinationUrl },
-							{ type: 2, style: 5, label: "Privacy", url: privacyUrl },
+						type: 24,
+						items: [
 							{
-								type: 2,
-								style: 5,
-								label: "Selfhost",
-								url: AITSYS_GO_REPOSITORY,
+								label: "Additional Informations",
+								components: [
+									{
+										type: 10,
+										content:
+											"-# AITSYS Go is a privacy-first, self-hostable link shortener.",
+									},
+									{
+										type: 1,
+										components: [
+											{
+												type: 2,
+												style: 5,
+												label: "Open",
+												url: record.destinationUrl,
+											},
+											{ type: 2, style: 5, label: "Privacy", url: privacyUrl },
+											{
+												type: 2,
+												style: 5,
+												label: "Selfhost",
+												url: AITSYS_GO_REPOSITORY,
+											},
+										],
+									},
+								],
 							},
 						],
 					},
